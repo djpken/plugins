@@ -20,10 +20,3 @@ which rtk             # 確認是正確的執行檔
 ```
 
 ⚠️ **名稱衝突**：如果 `rtk gain` 失敗，可能裝到 reachingforthejack/rtk（Rust Type Kit）而不是這個。
-
-## 以 hook 驅動的用法
-
-其他所有指令都會被 Claude Code hook 自動改寫。
-範例：`git status` → `rtk git status`（透明轉換，不消耗額外 token）
-
-完整指令參考見 CLAUDE.md。
