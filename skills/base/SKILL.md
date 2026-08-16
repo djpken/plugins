@@ -1,12 +1,12 @@
 ---
 name: base
-description: "Create or reset the fixed BASE_SHA and task source used by implement and code-review."
+description: "Create or reset the fixed BASE_SHA and task source used by implement and both code-review variants."
 disable-model-invocation: true
 ---
 
-Use `/base` explicitly before `/implement` or `/code-review`. This skill creates
-or validates the repository-local `.scratch/base` manifest. It never invokes
-`implement` or `code-review` automatically.
+Use `/base` explicitly before `/implement`, `/code-review`, or
+`/code-review-ocr`. This skill creates or validates the repository-local
+`.scratch/base` manifest. It never invokes another skill automatically.
 
 ## Commands
 
@@ -49,11 +49,11 @@ empty values, invalid SHA values, blank lines, and a user source with `ref` are
 invalid.
 
 Write the file atomically. Do not add a commit trailer and do not modify
-`.git/info/exclude`. The MCP adapter automatically excludes `.scratch/**` from
-review input. The finding counter is created separately by MCP after a complete
-review and is cleared only by `/base reset`.
+`.git/info/exclude`. Both review variants exclude `.scratch/**` from review
+input. Only the OCR adapter creates `.scratch/finding-counts.json` after a
+complete OCR review, and `/base reset` clears that counter.
 
 The baseline is held in memory while a round runs and reloaded from this file
 after interruption. The task payload itself is not copied into state; the host
 agent reads `ref` once per round and passes its complete raw response to
-implement and OCR.
+`implement`, `code-review`, or `code-review-ocr`.
