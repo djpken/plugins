@@ -14,8 +14,10 @@ then converge with the stable `/code-review` Standards/Spec review.
    format validation.
 2. Read the fixed `base_sha`, `source`, and source value needed for this round.
 3. When `source` is an external provider, read the complete task payload through
-   the host integration. When `source: user`, use `summary` directly. If the
-   source cannot be read, stop with `needs_human`.
+   the host integration. When `source: user`, require a non-empty `summary` and
+   use it directly. An empty summary is the review-only fallback owned by
+   `/code-review`; `/implement` does not derive requirements from commit
+   subjects. If the source cannot be read, stop with `needs_human`.
 4. Treat the base commit as the tested starting point. Do not run a pre-edit
    validation baseline.
 

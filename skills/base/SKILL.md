@@ -22,6 +22,18 @@ User-provided task source:
 /base <full-40-character-BASE_SHA> --source user --summary <one-line summary>
 ```
 
+Review-only empty task source:
+
+```text
+/base <full-40-character-BASE_SHA> --source user --summary ""
+```
+
+An empty user summary is a review-only placeholder. `/base` does not read
+commit messages or populate it; `/code-review` derives an in-memory task
+source from the reviewed commit subjects when it encounters this form. For a
+single-commit review, use the target commit's parent as `BASE_SHA` and leave
+`HEAD` at the target commit.
+
 To intentionally replace an existing baseline or task source, use `/base
 reset` with the same arguments. A normal invocation with different values must
 stop instead of silently overwriting the existing state.
@@ -39,14 +51,16 @@ ref: https://github.com/org/repo/issues/123
 ```text
 base_sha: <full 40-character SHA>
 source: user
-summary: <one-line summary>
+summary: <one-line summary or empty>
 ```
 
-`base_sha`, `source`, and the selected source value are required. `ref` and
-`summary` are mutually exclusive. Provider keys are lowercase and may be
-extended without changing this format. Unknown fields, duplicate fields,
-empty values, invalid SHA values, blank lines, and a user source with `ref` are
-invalid.
+`base_sha` and `source` are required. An external source requires a non-empty
+`ref`. A user source requires the `summary` field, and its value may be empty
+only when the caller explicitly passes `--summary ""` for the review-only
+fallback. `ref` and `summary` are mutually exclusive. Provider keys are
+lowercase and may be extended without changing this format. Unknown fields,
+duplicate fields, empty values for required non-summary fields, invalid SHA
+values, blank lines, and a user source with `ref` are invalid.
 
 Write the file atomically. Do not add a commit trailer and do not modify
 `.git/info/exclude`. Both review variants exclude `.scratch/**` from review

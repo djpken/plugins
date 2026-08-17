@@ -14,11 +14,13 @@ through `/code-review-ocr`.
    `/base` automatically. `/base` owns manifest creation; this review owns
    strict format validation.
 2. Read the fixed `base_sha`, `source`, and source value needed for this review.
-3. Read the complete task source once at the start of the review. External
-   `source/ref` values are read through the host integration; `source: user`
-   uses `summary`. Do not use a cache or substitute a summary when an external
-   source fails. Keep the payload in memory only; do not write it to repository
-   state, commits, or extra logs.
+3. Load the task source once at the start of the review. External `source/ref`
+   values are read through the host integration; `source: user` uses a
+   non-empty `summary`. When `source: user` has an explicitly empty `summary`,
+   defer task-source construction until the commit list is captured in step 5,
+   then construct it from the commit subjects. Do not use a cache or substitute
+   a summary when an external source fails. Keep the effective payload in
+   memory only; do not write it to repository state, commits, or extra logs.
 4. If the task source cannot be read, is not serialisable, or exceeds the
    available context, stop and return `needs_human` before starting either
    review axis.
@@ -38,8 +40,9 @@ through `/code-review-ocr`.
 
 ## Task source
 
-The task source loaded from `.scratch/base` is the Spec input. Do not search for
-another issue, ask for a second fixed point, or replace a complete external
+The task source loaded from `.scratch/base`, or constructed from the captured
+commit subjects for the empty-summary case, is the Spec input. Do not search
+for another issue, ask for a second fixed point, or replace a complete external
 payload with a summary.
 
 For an external source, preserve the complete provider payload in memory:
@@ -62,6 +65,25 @@ source: user
 summary: <one-line summary>
 </task-source>
 ```
+
+For a user-provided source with an explicitly empty summary, keep the manifest
+unchanged and construct the task source in memory from the subject portion of
+each line in the captured `git log from..to --oneline` output, preserving that
+output order:
+
+```text
+<task-source>
+source: user
+summary:
+commit_subjects:
+<subject line 1>
+<subject line 2>
+...
+</task-source>
+```
+
+This fallback reads commit subjects only after the fixed range is resolved. It
+does not write them back to `.scratch/base`.
 
 ## Standards source
 
@@ -127,7 +149,8 @@ enforces. Keep the report under 400 words.
 The Spec sub-agent receives:
 
 - the full diff command and commit list;
-- the complete task source loaded from `.scratch/base`.
+- the effective task source loaded from `.scratch/base`, or constructed from
+  the captured commit subjects when the user summary is empty.
 
 Its brief is: report requirements the task source asked for that are missing or
 partial, behaviour in the diff that was not asked for, and requirements that
